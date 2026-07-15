@@ -65,7 +65,7 @@ onMounted(async () => {
   errors.value = {}
 
   try {
-    const data: any = await request(`/api/cms/job-vacancies/${slug.value}/`, {
+    const data: any = await request(`/api/landing/job-vacancies/${slug.value}/`, {
       method: "GET",
     })
 
@@ -115,14 +115,14 @@ async function submit() {
     }
 
     if (isEdit.value && slug.value) {
-      await request(`/api/cms/job-vacancies/${slug.value}/`, {
+      await request(`/api/landing/job-vacancies/${slug.value}/`, {
         method: "PATCH",
         body: payload,
       })
 
       notify.success("Job vacancy updated successfully")
     } else {
-      await request("/api/cms/job-vacancies/", {
+      await request("/api/landing/job-vacancies/", {
         method: "POST",
         body: payload,
       })

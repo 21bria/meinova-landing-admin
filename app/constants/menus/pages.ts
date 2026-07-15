@@ -4,7 +4,7 @@ export const menusPages: NavMenu[] = [
   {
     heading: 'Page',
     require: {
-      any: ["cms.view_page", "cms.view_pagesection"],
+      any: ["landing.view_page", "landing.view_pagesection"],
     },
     items: [
       {
@@ -12,7 +12,7 @@ export const menusPages: NavMenu[] = [
         icon: 'i-lucide-layout-panel-top',
         link: '/content/page',
         require: {
-          any: ["cms.view_page"],
+          any: ["landing.view_page"],
         },
       },
 
@@ -21,7 +21,7 @@ export const menusPages: NavMenu[] = [
         icon: 'i-lucide-grip-horizontal',
         link: '/content/sections',
         require: {
-          any: ["cms.view_pagesection"],
+          any: ["landing.view_pagesection"],
         },
       },
 

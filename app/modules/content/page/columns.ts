@@ -21,6 +21,7 @@ export type PageRow = {
 type ColumnActions = {
   onEdit: (row: PageRow) => void
   onDelete: (row: PageRow) => void
+  onBuilder?: (row: PageRow) => void
 }
 
 type CheckState = boolean | "indeterminate"
@@ -117,6 +118,25 @@ export function getPageColumns(
         ),
 
     },
+    {
+  id: "builder",
+  header: () => h("div", { class: "text-left" }, "Builder"),
+  enableSorting: false,
+  cell: ({ row }) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class:
+          "inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium hover:bg-muted",
+        onClick: (e: MouseEvent) => {
+          e.stopPropagation()
+          actions.onBuilder?.(row.original)
+        },
+      },
+      "Open Builder"
+    ),
+},
     ...(canMutate
       ? [
           {

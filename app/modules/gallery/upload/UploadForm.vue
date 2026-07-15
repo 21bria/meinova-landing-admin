@@ -103,7 +103,7 @@ async function submit() {
       body.append("is_public", String(form.value.is_public))
       body.append("is_featured", String(form.value.is_featured))
 
-      await request("/api/cms/media/", {
+      await request("/api/landing/media/", {
         method: "POST",
         body,
       })
@@ -243,7 +243,7 @@ async function submit() {
             Category
           </label>
 
-          <SelectLookup v-model="form.category" label="Category" endpoint="/api/cms/media-categories/" label-key="name"
+          <SelectLookup v-model="form.category" label="Category" endpoint="/api/landing/media-categories/" label-key="name"
             value-key="id" placeholder="Select category" />
         </div>
 
@@ -252,7 +252,7 @@ async function submit() {
             Albums
           </label>
 
-          <SelectLookup v-model="form.albums" label="Albums" endpoint="/api/cms/albums/" label-key="name" value-key="id"
+          <SelectLookup v-model="form.albums" label="Albums" endpoint="/api/landing/albums/" label-key="name" value-key="id"
             placeholder="Select albums" />
         </div>
 

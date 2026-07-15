@@ -242,6 +242,9 @@ const columns = computed(() =>
     {
       onEdit: openEdit,
       onDelete: remove,
+      onBuilder: (row) => {
+      navigateTo(`/content/builder/${row.slug}`)
+    },
     },
     {
       role: role.value,

@@ -63,7 +63,7 @@ const query = computed(() => ({
 const { data, pending, error, refresh } = await useAsyncData<ApiList<MediaLibraryRow>>(
   () => `media-library:${JSON.stringify(query.value)}`,
   () =>
-    request("/api/cms/media/", {
+    request("/api/landing/media/", {
       method: "GET",
       query: query.value,
     }),
@@ -99,7 +99,7 @@ async function confirmDelete() {
   if (!selectedDelete.value) return
 
   try {
-    await request(`/api/cms/media/${selectedDelete.value.id}/`, {
+    await request(`/api/landing/media/${selectedDelete.value.id}/`, {
       method: "DELETE",
     })
 

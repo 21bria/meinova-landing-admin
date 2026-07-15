@@ -4,7 +4,7 @@ export const menusMedia: NavMenu[] = [
   {
     heading: 'Media',
     require: {
-      any: ["cms.view_media"],
+      any: ["landing.view_media"],
     },
     items: [
       {
@@ -12,7 +12,7 @@ export const menusMedia: NavMenu[] = [
         icon: 'i-lucide-image-play',
         link: '/gallery',
         require: {
-          any: ["cms.view_media"],
+          any: ["landing.view_media"],
         },
       },
 

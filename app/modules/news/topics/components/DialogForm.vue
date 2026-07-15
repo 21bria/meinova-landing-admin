@@ -236,7 +236,7 @@ watch(
           <SelectLookup
             v-model="local.category"
             label="Category"
-            endpoint="/api/cms/news-categories/"
+            endpoint="/api/landing/news-categories/"
             label-key="name"
             value-key="id"
             placeholder="Select category"

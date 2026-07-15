@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, watch, nextTick, onBeforeUnmount } from "vue"
 import { useRoute, useRouter } from "vue-router"
 
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,8 @@ import {
 
 import { useApi } from "@/composables/useApi"
 import { useNotify } from "@/composables/useNotify"
+
+const api = useApi()
 
 const props = defineProps<{
   mode?: "create" | "edit"
@@ -81,7 +83,7 @@ onMounted(async () => {
   errors.value = {}
 
   try {
-    const data: any = await request(`/api/cms/news/${slug.value}/`, {
+    const data: any = await request(`/api/landing/news/${slug.value}/`, {
       method: "GET",
     })
 
@@ -136,14 +138,14 @@ async function submit() {
     }
 
     if (isEdit.value && slug.value) {
-      await request(`/api/cms/news/${slug.value}/`, {
+      await request(`/api/landing/news/${slug.value}/`, {
         method: "PATCH",
         body: fd,
       })
 
       notify.success("Article updated successfully")
     } else {
-      await request("/api/cms/news/", {
+      await request("/api/landing/news/", {
         method: "POST",
         body: fd,
       })
@@ -160,36 +162,6 @@ async function submit() {
   }
 }
 
-// async function handleTinyMceImageUpload(blobInfo: any) {
-//   const token = useCookie("access").value
-
-//   const fd = new FormData()
-//   fd.append("file", blobInfo.blob(), blobInfo.filename())
-
-//   const apiBase = config.public.apiBaseUrl || "http://kawi.localhost:8000"
-
-//   const res = await fetch(`${apiBase}/api/cms/tinymce/upload-image/`, {
-//     method: "POST",
-//     headers: token
-//       ? {
-//           Authorization: `Bearer ${token}`,
-//         }
-//       : {},
-//     body: fd,
-//   })
-
-//   if (!res.ok) {
-//     throw new Error("Image upload failed")
-//   }
-
-//   const data = await res.json()
-//   return data.location
-// }
-
-
-
-const api = useApi()
-
 async function handleTinyMceImageUpload(blobInfo: any) {
   const fd = new FormData()
   fd.append("file", blobInfo.blob(), blobInfo.filename())
@@ -201,11 +173,99 @@ async function handleTinyMceImageUpload(blobInfo: any) {
       body: fd,
     }
   )
-
   return data.location
 }
+const colorMode = useColorMode()
 
+const newsEditorReady = ref(true)
+const newsEditorKey = ref(0)
+
+function removeNewsTinyMceInstance() {
+  const tinymce = (window as any).tinymce
+  const editor = tinymce?.get("news-content-editor")
+
+  if (editor) {
+    tinymce.remove(editor)
+  }
+}
+
+async function reloadNewsTinyMce() {
+  removeNewsTinyMceInstance()
+
+  newsEditorReady.value = false
+  newsEditorKey.value++
+
+  await nextTick()
+
+  setTimeout(() => {
+    newsEditorReady.value = true
+  }, 250)
+}
+
+watch(
+  () => colorMode.value,
+  () => {
+    reloadNewsTinyMce()
+  }
+)
+
+onBeforeUnmount(() => {
+  removeNewsTinyMceInstance()
+})
+
+const tinyInit = computed(() => ({
+  license_key: "gpl",
+  height: 620,
+
+  skin: colorMode.value === "dark" ? "oxide-dark" : "oxide",
+  content_css: colorMode.value === "dark" ? "dark" : "default",
+
+  menubar: true,
+  branding: false,
+  promotion: false,
+
+  plugins: [
+    "advlist",
+    "autolink",
+    "lists",
+    "link",
+    "image",
+    "charmap",
+    "preview",
+    "anchor",
+    "searchreplace",
+    "visualblocks",
+    "code",
+    "fullscreen",
+    "insertdatetime",
+    "media",
+    "table",
+    "help",
+    "wordcount",
+    'searchreplace',
+    'visualblocks',
+    'anchor',
+    'emoticons',
+    'codesample'
+  ],
+
+  toolbar:
+    "undo redo | blocks | bold italic underline forecolor | " +
+    "alignleft aligncenter alignright alignjustify | " +
+    "bullist numlist outdent indent | link image media table | " +
+    "removeformat preview code fullscreen",
+
+  automatic_uploads: true,
+  file_picker_types: "image",
+  images_upload_handler: handleTinyMceImageUpload,
+
+  image_title: true,
+  image_advtab: true,
+  object_resizing: true,
+}))
 </script>
+
+
 <template>
   <div class="mx-auto flex w-full max-w-8xl flex-col gap-6">
     <!-- HEADER -->
@@ -267,48 +327,14 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                 Article Content
               </label>
 
-              <Editor v-model="form.content" :tinymceScriptSrc="'/tinymce/tinymce.min.js'" :init="{
-                license_key: 'gpl',
-                height: 620,
-                menubar: true,
-                branding: false,
-                promotion: false,
-
-                plugins: [
-                  'advlist',
-                  'autolink',
-                  'lists',
-                  'link',
-                  'image',
-                  'charmap',
-                  'preview',
-                  'anchor',
-                  'searchreplace',
-                  'visualblocks',
-                  'code',
-                  'fullscreen',
-                  'insertdatetime',
-                  'media',
-                  'table',
-                  'help',
-                  'wordcount'
-                ],
-
-                toolbar:
-                  'undo redo | blocks | bold italic underline forecolor | ' +
-                  'alignleft aligncenter alignright alignjustify | ' +
-                  'bullist numlist outdent indent | link image media table | ' +
-                  'removeformat preview code fullscreen',
-
-                automatic_uploads: true,
-                file_picker_types: 'image',
-                images_upload_handler: handleTinyMceImageUpload,
-
-                image_title: true,
-                image_advtab: true,
-                object_resizing: true
-              }" />
-
+              <Editor
+                v-if="newsEditorReady"
+                id="news-content-editor"
+                :key="`news-tiny-${newsEditorKey}-${colorMode.value}`"
+                v-model="form.content"
+                :tinymceScriptSrc="'/tinymce/tinymce.min.js'"
+                :init="tinyInit"
+              />
 
               <p class="text-xs text-muted-foreground">
                 Use this editor for article body content. You can insert multiple images,
@@ -341,7 +367,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                 <SelectLookup 
                   v-model="form.category" 
                   label="Category"
-                  endpoint="/api/cms/news-categories/" 
+                  endpoint="/api/landing/news-categories/" 
                   label-key="name"
                   value-key="id" 
                   placeholder="Select category" 
@@ -360,7 +386,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                 <SelectLookup
                   v-model="form.tags"
                   label="Tags"
-                  endpoint="/api/cms/news-tags/"
+                  endpoint="/api/landing/news-tags/"
                   label-key="name"
                   value-key="id"
                   placeholder="Select tags"
@@ -371,10 +397,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                   Used for related articles, filtering, and SEO.
                 </p>
 
-                <p
-                  v-if="fieldError('tags')"
-                  class="text-sm text-destructive"
-                >
+                <p v-if="fieldError('tags')" class="text-sm text-destructive" >
                   {{ fieldError("tags") }}
                 </p>
               </div>
@@ -383,9 +406,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                 <label class="text-sm font-medium">
                   Author Name
                 </label>
-
                 <Input v-model="form.author_name" placeholder="Author name" />
-
                 <p v-if="fieldError('author_name')" class="text-sm text-destructive">
                   {{ fieldError("author_name") }}
                 </p>
@@ -396,7 +417,6 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                   <p class="text-sm font-medium">
                     Publish Status
                   </p>
-
                   <p class="text-xs text-muted-foreground">
                     Make article visible on portal
                   </p>
@@ -468,15 +488,12 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                     class="flex aspect-video items-center justify-center rounded-xl border border-dashed bg-muted/30 text-sm text-muted-foreground">
                     No cover image selected
                   </div>
-
                   <input ref="coverInputRef" type="file" accept="image/*"
                     class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     @change="onCoverChange" />
-
                   <p class="text-xs text-muted-foreground">
                     Used as article thumbnail, card image, and article header.
                   </p>
-
                   <p v-if="fieldError('cover_image')" class="text-sm text-destructive">
                     {{ fieldError("cover_image") }}
                   </p>

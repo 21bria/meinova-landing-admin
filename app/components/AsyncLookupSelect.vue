@@ -296,7 +296,7 @@ const selectedLabel = computed(() => {
 </script>
 
 <template>
-  <div :class="isField ? 'relative w-full' : 'relative'">
+  <div :class="isField ? 'relative w-full' : 'relative'" >
     <Button type="button" variant="outline" :disabled="disabled" @click="toggleOpen" :class="[
       'h-9',
       isField ? 'w-full justify-between px-3' : '',

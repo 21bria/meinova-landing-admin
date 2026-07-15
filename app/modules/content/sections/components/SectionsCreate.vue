@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, watch, nextTick, onBeforeUnmount } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import Editor from "@tinymce/tinymce-vue"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import SelectLookup from "@/components/AsyncLookupSelect.vue"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 import {
   Accordion,
@@ -17,16 +25,37 @@ import {
 import { useApi } from "@/composables/useApi"
 import { useNotify } from "@/composables/useNotify"
 
-import HeroBuilder from "./builders/HeroBuilder.vue"
-import CardsBuilder from "./builders/CardsBuilder.vue"
-import ValuesBuilder from "./builders/ValuesBuilder.vue"
-import QuoteBuilder from "./builders/QuoteBuilder.vue"
-import GalleryBuilder from "./builders/GalleryBuilder.vue"
-import CtaBuilder from "./builders/CtaBuilder.vue"
-import ContentSplitBuilder from "./builders/ContentLayoutBuilder.vue"
-import StructuredContentBuilder from "./builders/StructuredContentBuilder.vue"
-import LandingFeatureBuilder from "./builders/LandingFeatureBuilder.vue"
-import ProjectLocationBuilder from "./builders/ProjectLocationBuilder.vue"
+
+import HeroBuilder from "@/components/builders/hero/HeroBuilder.vue"
+
+import CardsBuilder from "@/components/builders/cards/CardsBuilder.vue"
+
+import ValuesBuilder from "@/components/builders/values/ValuesBuilder.vue"
+
+import QuoteBuilder from "@/components/builders/quote/QuoteBuilder.vue"
+
+import CtaBuilder from "@/components/builders/cta/CtaBuilder.vue"
+
+import ContentSplitBuilder from "@/components/builders/content/ContentLayoutBuilder.vue"
+
+import StructuredContentBuilder from "@/components/builders/structured/StructuredContentBuilder.vue"
+
+import LandingFeatureBuilder from "@/components/builders/landing/LandingFeatureBuilder.vue"
+
+import ProjectsBuilder from "@/components/builders/projects/ProjectsBuilder.vue"
+
+import BannerBuilder from "@/components/builders/banner/BannerBuilder.vue"
+
+import FaqBuilder from "@/components/builders/faq/FaqBuilder.vue"
+
+import TeamBuilder from "@/components/builders/team/TeamBuilder.vue"
+
+import TimelineBuilder from "@/components/builders/timeline/TimelineBuilder.vue"
+
+import ContactBuilder from "@/components/builders/contact/ContactBuilder.vue"
+
+import FooterBuilder from "@/components/builders/footer/FooterBuilder.vue"
+
 
 const props = defineProps<{
   mode?: "create" | "edit"
@@ -65,67 +94,6 @@ const form = ref({
   is_active: true,
 })
 
-const sectionConfig: Record<string, { builder: boolean; fields: string[] }> = {
-  hero: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  landing_feature: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  project_location: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  content: {
-    builder: false,
-    fields: ["title", "subtitle", "content"],
-  },
-
-  split_content: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  structured_content: {
-    builder: true,
-    fields: ["title", "subtitle", "content"],
-  },
-
-  cards: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  values: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  quote: {
-    builder: true,
-    fields: [],
-  },
-
-  gallery: {
-    builder: true,
-    fields: ["title"],
-  },
-
-  cta: {
-    builder: true,
-    fields: ["title", "subtitle"],
-  },
-
-  image: {
-    builder: false,
-    fields: ["title", "subtitle", "content"],
-  },
-}
 
 const currentBuilder = computed(() => {
   switch (form.value.section_type) {
@@ -135,8 +103,8 @@ const currentBuilder = computed(() => {
       return LandingFeatureBuilder
     case "split_content":
       return ContentSplitBuilder
-    case "project_location":
-      return ProjectLocationBuilder
+    case "project_feature":
+      return ProjectsBuilder
     case "structured_content":
       return StructuredContentBuilder
     case "cards":
@@ -145,20 +113,61 @@ const currentBuilder = computed(() => {
       return ValuesBuilder
     case "quote":
       return QuoteBuilder
-    case "gallery":
-      return GalleryBuilder
     case "cta":
       return CtaBuilder
+    case "banner":
+      return BannerBuilder
+    case "faq":
+      return FaqBuilder
+    case "team":
+      return TeamBuilder
+    case "timeline":
+      return TimelineBuilder
+    case "contact":
+      return ContactBuilder
+    case "footer":
+      return FooterBuilder
+
     default:
       return null
   }
 })
 
-const currentConfig = computed(() => {
+type SectionConfig = {
+  builder: boolean
+  fields: string[]
+  image: boolean
+}
+
+const sectionConfig: Record<string, SectionConfig> = {
+  hero: { builder: true, fields: ["title", "subtitle"], image: false },
+  landing_feature: { builder: true, fields: ["title", "subtitle"], image: false },
+  project_feature: { builder: true, fields: ["title", "subtitle"], image: false },
+  banner: { builder: true, fields: ["title", "subtitle"], image: false },
+  faq: { builder: true, fields: ["title", "subtitle"], image: false },
+  content: { builder: false, fields: ["title", "subtitle", "content"], image: true },
+
+  split_content: { builder: true, fields: ["title", "subtitle"], image: false },
+  structured_content: { builder: true, fields: ["title", "subtitle"], image: false },
+  cards: { builder: true, fields: ["title", "subtitle"], image: false },
+  values: { builder: true, fields: ["title", "subtitle"], image: false },
+  quote: { builder: true, fields: [], image: false },
+  gallery: { builder: true, fields: ["title"], image: false },
+  timeline: { builder: true, fields: ["title", "subtitle"], image: false },
+  cta: { builder: true, fields: ["title", "subtitle"], image: false },
+  team: { builder: true, fields: ["title", "subtitle"], image: false },
+  contact: { builder: true, fields: ["title", "subtitle"], image: false },
+  footer: { builder: true, fields: ["title", "subtitle"], image: false },
+
+  image: { builder: false, fields: ["title", "subtitle", "content"], image: true },
+}
+
+const currentConfig = computed<SectionConfig>(() => {
   return (
     sectionConfig[form.value.section_type] ?? {
       builder: false,
       fields: ["title", "subtitle", "content"],
+      image: true,
     }
   )
 })
@@ -182,7 +191,7 @@ const showSubtitle = computed(() => {
 const showContent = computed(() => {
   // structured content selalu pakai editor
   if (form.value.section_type === "structured_content") {
-    return true
+    return false
   }
 
   // rich content biasa
@@ -236,7 +245,7 @@ onMounted(async () => {
   loading.value = true
 
   try {
-    const data: any = await request(`/api/cms/sections/${sectionId.value}/`, {
+    const data: any = await request(`/api/landing/sections/${sectionId.value}/`, {
       method: "GET",
     })
 
@@ -294,14 +303,14 @@ async function submit() {
     }
 
     if (isEdit.value && sectionId.value) {
-      await request(`/api/cms/sections/${sectionId.value}/`, {
+      await request(`/api/landing/sections/${sectionId.value}/`, {
         method: "PATCH",
         body: fd,
       })
 
       notify.success("Section updated successfully")
     } else {
-      await request("/api/cms/sections/", {
+      await request("/api/landing/sections/", {
         method: "POST",
         body: fd,
       })
@@ -326,7 +335,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
 
   const apiBase = config.public.apiBaseUrl || "http://kawi.localhost:8000"
 
-  const res = await fetch(`${apiBase}/api/cms/tinymce/upload-section-image/`, {
+  const res = await fetch(`${apiBase}/api/landing/tinymce/upload-section-image/`, {
     method: "POST",
     headers: token
       ? {
@@ -343,6 +352,76 @@ async function handleTinyMceImageUpload(blobInfo: any) {
   const data = await res.json()
   return data.location
 }
+
+const showImageField = computed(() => {
+  return currentConfig.value.image === true
+})
+
+const colorMode = useColorMode()
+
+const editorReady = ref(true)
+const editorKey = ref(0)
+
+function removeTinyMceInstance() {
+  const tinymce = (window as any).tinymce
+  const editor = tinymce?.get("section-content-editor")
+
+  if (editor) {
+    tinymce.remove(editor)
+  }
+}
+
+async function reloadTinyMce() {
+  if (!showContent.value) return
+
+  removeTinyMceInstance()
+
+  editorReady.value = false
+  editorKey.value++
+
+  await nextTick()
+
+  setTimeout(() => {
+    editorReady.value = true
+  }, 250)
+}
+
+watch(
+  () => colorMode.value,
+  () => {
+    reloadTinyMce()
+  }
+)
+
+onBeforeUnmount(() => {
+  removeTinyMceInstance()
+})
+
+const tinyInit = computed(() => ({
+  license_key: "gpl",
+  height: 560,
+  skin: colorMode.value === "dark" ? "oxide-dark" : "oxide",
+  content_css: colorMode.value === "dark" ? "dark" : "default",
+  menubar: true,
+  branding: false,
+  promotion: false,
+  plugins: [
+    "advlist", "autolink", "lists", "link", "image", "charmap",
+    "preview", "anchor", "searchreplace", "visualblocks", "code",
+    "fullscreen", "insertdatetime", "media", "table", "help", "wordcount",
+  ],
+  toolbar:
+    "undo redo | blocks | bold italic underline forecolor | " +
+    "alignleft aligncenter alignright alignjustify | " +
+    "bullist numlist outdent indent | link image media table | " +
+    "removeformat preview code fullscreen",
+  automatic_uploads: true,
+  file_picker_types: "image",
+  images_upload_handler: handleTinyMceImageUpload,
+  image_title: true,
+  image_advtab: true,
+  object_resizing: true,
+}))
 </script>
 
 <template>
@@ -396,43 +475,14 @@ async function handleTinyMceImageUpload(blobInfo: any) {
 
               <div v-if="showContent" class="grid gap-2">
                 <label class="text-sm font-medium">Content</label>
-                <Editor v-model="form.content" :tinymceScriptSrc="'/tinymce/tinymce.min.js'" :init="{
-                  license_key: 'gpl',
-                  height: 420,
-                  menubar: true,
-                  branding: false,
-                  promotion: false,
-                  plugins: [
-                    'advlist',
-                    'autolink',
-                    'lists',
-                    'link',
-                    'image',
-                    'charmap',
-                    'preview',
-                    'anchor',
-                    'searchreplace',
-                    'visualblocks',
-                    'code',
-                    'fullscreen',
-                    'insertdatetime',
-                    'media',
-                    'table',
-                    'help',
-                    'wordcount'
-                  ],
-                  toolbar:
-                    'undo redo | blocks | bold italic underline forecolor | ' +
-                    'alignleft aligncenter alignright alignjustify | ' +
-                    'bullist numlist outdent indent | link image media table | ' +
-                    'removeformat preview code fullscreen',
-                  automatic_uploads: true,
-                  file_picker_types: 'image',
-                  images_upload_handler: handleTinyMceImageUpload,
-                  image_title: true,
-                  image_advtab: true,
-                  object_resizing: true
-                }" />
+                <Editor
+                  v-if="showContent && editorReady"
+                  id="section-content-editor"
+                  :key="`tiny-${editorKey}-${colorMode.value}`"
+                  v-model="form.content"
+                  :tinymceScriptSrc="'/tinymce/tinymce.min.js'"
+                  :init="tinyInit"
+                />
               </div>
             </div>
 
@@ -440,13 +490,13 @@ async function handleTinyMceImageUpload(blobInfo: any) {
               <component :is="currentBuilder" v-model="sectionData" />
             </div>
 
-            <div v-if="!hasBuilder" class="grid gap-2">
+            <!-- <div v-if="!hasBuilder" class="grid gap-2">
               <label class="text-sm font-medium">JSON Data</label>
               <Textarea v-model="form.data" rows="10" class="font-mono text-sm" placeholder="{ }" />
               <p class="text-xs text-muted-foreground">
                 Optional custom data for this section type.
               </p>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -459,37 +509,59 @@ async function handleTinyMceImageUpload(blobInfo: any) {
 
               <div class="grid gap-2">
                 <label class="text-sm font-medium">Page</label>
-                <SelectLookup v-model="form.page" label="Page" endpoint="/api/cms/pages/" label-key="title"
+                <SelectLookup v-model="form.page" label="Page" endpoint="/api/landing/pages/" label-key="title"
                   value-key="id" placeholder="Select page" />
               </div>
 
               <div class="grid gap-2">
                 <label class="text-sm font-medium">Section Type</label>
-                <select v-model="form.section_type" class="h-10 rounded-md border bg-background px-3 text-sm">
-                  <option value="hero">Hero</option>
-                  <option value="landing_feature">Landing Feature</option>
-                  <option value="content">Content / Rich Text</option>
-                  <option value="structured_content">Structured Content</option>
-                  <option value="split_content">Split Content</option>
-                  <option value="project_location">Project Location</option>
-                  <option value="image">Image</option>
-                  <option value="cards">Cards</option>
-                  <option value="values">Values</option>
-                  <option value="quote">Quote</option>
-                  <option value="gallery">Gallery</option>
-                  <option value="cta">CTA</option>
-                </select>
-              </div>
+
+                <Select v-model="form.section_type">
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Select section type" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="hero">Hero</SelectItem>
+                      <SelectItem value="landing_feature">Landing Feature</SelectItem>
+                      <SelectItem value="content">Content / Rich Text</SelectItem>
+                      <SelectItem value="structured_content">Structured Content</SelectItem>
+                      <SelectItem value="split_content">Split Content</SelectItem>
+                      <SelectItem value="cards">Cards Feature</SelectItem>
+                      <SelectItem value="values">Values Feature</SelectItem>
+                      <SelectItem value="quote">Quote Feature</SelectItem>
+                      <SelectItem value="cta">CTA Feature</SelectItem>
+                      <SelectItem value="faq">FAQ Feature</SelectItem>
+                      <SelectItem value="timeline">Timeline Feature</SelectItem>
+                      <SelectItem value="project_feature">Projects Feature</SelectItem>
+                      <SelectItem value="banner">Banner Feature</SelectItem>
+                      <SelectItem value="team">Team Feature</SelectItem>
+                      <SelectItem value="contact">Contact Feature</SelectItem>
+                      <SelectItem value="footer">Footer Feature</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+            </div>
 
               <div class="grid gap-2">
                 <label class="text-sm font-medium">Image Position</label>
-                <select v-model="form.image_position" class="h-10 rounded-md border bg-background px-3 text-sm">
-                  <option value="top">Top</option>
-                  <option value="bottom">Bottom</option>
-                  <option value="left">Left</option>
-                  <option value="right">Right</option>
-                  <option value="background">Background</option>
-                </select>
+
+                <Select v-model="form.image_position">
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Select image position" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="top">Top</SelectItem>
+                      <SelectItem value="bottom">Bottom</SelectItem>
+                      <SelectItem value="left">Left</SelectItem>
+                      <SelectItem value="right">Right</SelectItem>
+                      <SelectItem value="background">Background</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div class="grid gap-2">
@@ -510,7 +582,8 @@ async function handleTinyMceImageUpload(blobInfo: any) {
             </div>
           </div>
 
-          <Accordion type="single" collapsible class="rounded-2xl border bg-background px-5 shadow-sm">
+          <Accordion v-if="showImageField" type="single" collapsible
+            class="rounded-2xl border bg-background px-5 shadow-sm">
             <AccordionItem value="section-image" class="border-0">
               <AccordionTrigger class="py-5 font-semibold hover:no-underline">
                 Section Image
@@ -544,3 +617,38 @@ async function handleTinyMceImageUpload(blobInfo: any) {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* .dark .tox-tinymce {
+  border-color: hsl(var(--border)) !important;
+}
+
+.dark .tox .tox-toolbar,
+.dark .tox .tox-toolbar__primary,
+.dark .tox .tox-menubar,
+.dark .tox .tox-statusbar,
+.dark .tox .tox-edit-area__iframe {
+  background: #1f2937 !important;
+}
+
+.dark .tox .tox-mbtn,
+.dark .tox .tox-tbtn,
+.dark .tox .tox-statusbar,
+.dark .tox .tox-statusbar__path-item,
+.dark .tox .tox-statusbar__wordcount,
+.dark .tox .tox-menubar,
+.dark .tox .tox-mbtn__select-label,
+.dark .tox .tox-tbtn svg {
+  color: #f8fafc !important;
+  fill: #f8fafc !important;
+}
+
+.dark .tox .tox-tbtn:hover,
+.dark .tox .tox-mbtn:hover {
+  background: #334155 !important;
+}
+
+.dark .tox .tox-edit-area iframe {
+  background: #1f2937 !important;
+} */
+</style>

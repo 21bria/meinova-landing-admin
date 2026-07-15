@@ -233,7 +233,7 @@ onMounted(async () => {
   loading.value = true
 
   try {
-    const data: any = await request(`/api/cms/projects-sections/${sectionId.value}/`, {
+    const data: any = await request(`/api/landing/projects-sections/${sectionId.value}/`, {
       method: "GET",
     })
 
@@ -291,14 +291,14 @@ async function submit() {
     }
 
     if (isEdit.value && sectionId.value) {
-      await request(`/api/cms/projects-sections/${sectionId.value}/`, {
+      await request(`/api/landing/projects-sections/${sectionId.value}/`, {
         method: "PATCH",
         body: fd,
       })
 
       notify.success("Section updated successfully")
     } else {
-      await request("/api/cms/projects-sections/", {
+      await request("/api/landing/projects-sections/", {
         method: "POST",
         body: fd,
       })
@@ -324,7 +324,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
   const apiBase = config.public.apiBaseUrl || "http://kawi.localhost:8000"
 
   const res = await fetch(
-    `${apiBase}/api/cms/tinymce/upload-project-section-image/`,
+    `${apiBase}/api/landing/tinymce/upload-project-section-image/`,
     {
       method: "POST",
       headers: token
@@ -462,7 +462,7 @@ async function handleTinyMceImageUpload(blobInfo: any) {
                 <SelectLookup 
                 v-model="form.project" 
                 label="Projects" 
-                endpoint="/api/cms/projects/" 
+                endpoint="/api/landing/projects/" 
                 label-key="title"
                 value-key="id" 
                 placeholder="Select projects" />

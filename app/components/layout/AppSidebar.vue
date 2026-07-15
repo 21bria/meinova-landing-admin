@@ -25,8 +25,14 @@ const navMenu = computed(() => filterNavMenu(navMenuRaw, userPerms.value))
 // bottom juga difilter (kasih require di menu bawah)
 const navMenuBottom = computed(() => filterNavMenuItems(navMenuBottomRaw as any, userPerms.value))
 
-const teams = [{ name: "Alpha Apps.", logo: "i-lucide-message-circle-heart", plan: "Portal CMS" }]
-
+// const teams = [{ name: "Alpha Apps.", logo: "i-lucide-message-circle-heart", plan: "Portal CMS" }]
+const teams = [
+  {
+    name: "Meinova CMS",
+    logo: "/meinova.png",
+    plan: "Portal Intelligence"
+  }
+]
 const user = computed(() => {
   const profile = auth.user?.profile
 

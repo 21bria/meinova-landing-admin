@@ -21,10 +21,21 @@ const activeTeam = ref(props.teams[0])
         <DropdownMenuTrigger as-child>
           <SidebarMenuButton
             size="lg"
-            class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-          >
-            <div class="aspect-square size-8 flex items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+            class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground" >
+            <!-- <div class="aspect-square size-8 flex items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
               <Icon :name="activeTeam!.logo" class="size-4" />
+            </div> -->
+            <div class="aspect-square size-10 flex items-center justify-center rounded-lg">
+              <img
+                v-if="activeTeam!.logo?.startsWith('/')"
+                :src="activeTeam!.logo"
+                class="size-8 object-contain"
+              />
+              <Icon
+                v-else
+                :name="activeTeam!.logo"
+                class="size-4"
+              />
             </div>
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-semibold">
@@ -50,7 +61,17 @@ const activeTeam = ref(props.teams[0])
             @click="activeTeam = team"
           >
             <div class="size-6 flex items-center justify-center border rounded-sm">
-              <Icon :name="team.logo" class="size-4 shrink-0" />
+              <!-- <Icon :name="team.logo" class="size-4 shrink-0" /> --> 
+            <img
+                v-if="team.logo?.startsWith('/')"
+                :src="team.logo"
+                class="size-4 object-contain shrink-0"
+              />
+              <Icon
+                v-else
+                :name="team.logo"
+                class="size-4 shrink-0"
+              />
             </div>
             {{ team.name }}
             <DropdownMenuShortcut>⌘{{ index + 1 }}</DropdownMenuShortcut>

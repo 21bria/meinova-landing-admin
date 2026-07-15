@@ -126,7 +126,7 @@ function openEdit(row: NewsTopicRow) {
 // const { data: categoriesData } = await useAsyncData<any>(
 //   "news-topic-categories",
 //   () =>
-//     request("/api/cms/news-categories/", {
+//     request("/api/landing/news-categories/", {
 //       method: "GET",
 //     }),
 //   { server: false }
@@ -135,7 +135,7 @@ function openEdit(row: NewsTopicRow) {
 const { data: tagsData } = await useAsyncData<any>(
   "news-topic-tags",
   () =>
-    request("/api/cms/news-tags/", {
+    request("/api/landing/news-tags/", {
       method: "GET",
     }),
   { server: false }

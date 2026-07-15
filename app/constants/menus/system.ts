@@ -9,7 +9,7 @@ export const menusSystem: NavMenu[] = [
       "auth.view_group",
       "accounts.view_user", 
       "auth.view_permission",
-      "cms.view_companyprofile"
+      "landing.view_companyprofile"
     ] },
     items: [
       {
@@ -42,8 +42,16 @@ export const menusSystem: NavMenu[] = [
         icon: 'i-lucide-building-2',
         link: '/profile',
         require: {
-          any: ["cms.view_companyprofile"],
+          any: ["landing.view_companyprofile"],
         },
+      },
+     {
+        title: 'Appearance',
+        icon: 'i-lucide-palette',
+        link: '/theme',
+        // require: {
+        //   any: ["landing.view_companyprofile"],
+        // },
       },
     ],
   },

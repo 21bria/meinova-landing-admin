@@ -10,10 +10,10 @@ definePageMeta({
   <div class="flex flex-col items-center justify-center gap-6 bg-muted p-6 min-h-svh md:p-10">
     <div class="max-w-sm w-full flex flex-col gap-6">
       <NuxtLink to="#" class="flex items-center self-center gap-2 font-medium">
-        <div class="h-7 w-7 flex items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <Icon name="i-lucide-message-circle-heart" class="size-5" />
+        <div class="h-20 w-24 flex items-center justify-center">
+          <img src="/meinova.png" class="size-24 object-contain">
         </div>
-        PORTAL CMS
+
       </NuxtLink>
       <div class="flex flex-col gap-6">
         <Card>

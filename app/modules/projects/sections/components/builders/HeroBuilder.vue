@@ -68,7 +68,7 @@ async function uploadImage(index: number, event: Event) {
   const token = useCookie("access").value
 
   // const res: any = await $fetch(
-  //   `${config.public.apiBaseUrl}/api/cms/section-images/upload/`,
+  //   `${config.public.apiBaseUrl}/api/landing/section-images/upload/`,
   //   {
   //     method: "POST",
   //     body: fd,

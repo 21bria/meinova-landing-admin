@@ -85,7 +85,7 @@
       <h1 class="translate-y-8 select-none whitespace-nowrap text-center text-[110px] font-extrabold tracking-tight
            text-gray-900/5 dark:text-white/[0.035]
            md:text-[110px] xl:text-[130px]">
-        CMS Applications
+        meinova.id
       </h1>
 
       <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
@@ -150,7 +150,7 @@ function canAccess(require?: AppMenuItem["require"]) {
 const appMenus: AppMenuItem[] = [
   {
     key: 'home',
-    label: 'Home Pages',
+    label: 'Pages',
     description: 'Landing page sections',
     path: '/content/page',
     icon: LayoutTemplate,

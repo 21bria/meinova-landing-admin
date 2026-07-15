@@ -14,8 +14,18 @@ useHead({
     { key: 'theme-color', name: 'theme-color', content: color },
   ],
   link: [
-    { rel: 'icon', href: '/favicon.ico' },
-  ],
+  {
+    rel: 'icon',
+    type: 'image/png',
+    sizes: '32x32',
+    href: '/meinova.png'
+  },
+  {
+    rel: 'apple-touch-icon',
+    sizes: '180x180',
+    href: '/meinova.png'
+  }
+],
   htmlAttrs: {
     lang: 'en',
   },
@@ -24,10 +34,10 @@ useHead({
   },
 })
 
-const title = 'Alpha Portal CMS - Multi Tenant Company Portal Platform'
+const title = 'Meinova - Landing Platform'
 
 const description =
-  'Enterprise multi-tenant company portal platform built with Nuxt, Django, PostgreSQL, and Tailwind CSS.\
+  'Enterprise company landing platform built with Nuxt, Django, PostgreSQL, and Tailwind CSS.\
   Manage news, projects, careers, GIS, documents, ESG content, and digital mining operations in one centralized workspace.'
   
 useSeoMeta({
